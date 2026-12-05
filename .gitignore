@@ -1,0 +1,30 @@
+# Données générées et exports locaux
+work/urgences_history.jsonl
+*.jsonl
+*.parquet
+checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter & Spark
+.ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Logs et sorties temporaires
+*.log
+*_output.txt
+*_results.txt
+
+# Environnement et OS
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
