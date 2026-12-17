@@ -1,4 +1,4 @@
-# UrgenceNet.ma — Pipeline Big Data (Jalon 1)
+# UrgenceNet Pipeline Big Data (Jalon 1)
 
 Pipeline Big Data pour le réseau hospitalier **UrgenceNet.ma** : ingestion, traitement batch RDD (Spark Core) et structuré (Spark SQL / DataFrames) avec stockage Data Lake sur MinIO.
 
