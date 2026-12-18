@@ -1,0 +1,178 @@
+# Extrait console - Partie 4 (run de test, producer --rate 20 --speed 10)
+Spark 3.5.1 | master spark://spark-master:7077
+Requêtes actives : ['raw_console', 'bronze_raw', 'triage_counts', 'windowed_wm', 'late_monitor']
+
+Batch: 0
+-------------------------------------------
++--------+----------+-----------+----+------+--------+------------+----------+-------+-----------+----------+---------------+
+|visit_id|patient_id|facility_id|city|status|priority|wait_minutes|department|desk_id|transfer_to|event_time|kafka_partition|
++--------+----------+-----------+----+------+--------+------------+----------+-------+-----------+----------+---------------+
++--------+----------+-----------+----+------+--------+------------+----------+-------+-----------+----------+---------------+
+
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++-----+---+----+----------+
+|debut|fin|city|evenements|
++-----+---+----+----------+
++-----+---+----+----------+
+
+[WATERMARK] batch=0 lignes_entrée=0 max_event_time=None watermark=1970-01-01T00:00:00.000Z lignes_ignorées_par_watermark=0
+-------------------------------------------
+Batch: 1
+-------------------------------------------
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++-------------------+-------------------+----------+----------+
+|debut              |fin                |city      |evenements|
++-------------------+-------------------+----------+----------+
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Rabat     |113       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Casablanca|132       |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Rabat     |72        |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Tanger    |75        |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Tanger    |107       |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Casablanca|111       |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Marrakech |123       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Rabat     |136       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Marrakech |144       |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Marrakech |75        |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Casablanca|81        |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Tanger    |137       |
++-------------------+-------------------+----------+----------+
+
++------------+----------+------------+----------+-------+--------+------------+----------+-------+-----------+--------------------+---------------+
+|visit_id    |patient_id|facility_id |city      |status |priority|wait_minutes|department|desk_id|transfer_to|event_time          |kafka_partition|
++------------+----------+------------+----------+-------+--------+------------+----------+-------+-----------+--------------------+---------------+
+|VIS-L0000005|PAT-023701|FAC-MARR-005|Marrakech |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:11Z|1              |
+|VIS-L0000006|PAT-024912|FAC-TANG-003|Tanger    |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:11Z|1              |
+|VIS-L0000010|PAT-028078|FAC-MARR-010|Marrakech |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:13Z|1              |
+|VIS-L0000017|PAT-000472|FAC-MARR-002|Marrakech |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:16Z|1              |
+|VIS-L0000030|PAT-000233|FAC-RABA-001|Rabat     |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:23Z|1              |
+|VIS-L0000032|PAT-002615|FAC-TANG-001|Tanger    |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:24Z|1              |
+|VIS-L0000033|PAT-015515|FAC-TANG-006|Tanger    |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:24Z|1              |
+|VIS-L0000034|PAT-010434|FAC-CASA-010|Casablanca|ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:25Z|1              |
+|VIS-L0000035|PAT-014610|FAC-TANG-004|Tanger    |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:25Z|1              |
+|VIS-L0000043|PAT-037728|FAC-RABA-006|Rabat     |ARRIVED|NULL    |NULL        |NULL      |NULL   |NULL       |2026-12-17T19:16:29Z|1              |
++------------+----------+------------+----------+-------+--------+------------+----------+-------+-----------+--------------------+---------------+
+only showing top 10 rows
+
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++----+--------+-----+
+|city|priority|count|
++----+--------+-----+
++----+--------+-----+
+
+[WATERMARK] batch=1 lignes_entrée=1306 max_event_time=2026-12-17T19:27:44.000Z watermark=1970-01-01T00:00:00.000Z lignes_ignorées_par_watermark=0
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++------------+----------+------------+----------+------------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+|visit_id    |patient_id|facility_id |city      |status      |priority|wait_minutes|department   |desk_id |transfer_to|event_time          |kafka_partition|
++------------+----------+------------+----------+------------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+|VIS-L0000926|PAT-025313|FAC-MARR-006|Marrakech |ARRIVED     |NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:27:13Z|1              |
+|VIS-L0000225|PAT-031163|FAC-TANG-005|Tanger    |CARE_STARTED|1       |9           |Neurologie   |NULL    |NULL       |2026-12-17T19:27:10Z|1              |
+|VIS-L0000928|PAT-024640|FAC-MARR-001|Marrakech |ARRIVED     |NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:27:14Z|1              |
+|VIS-L0000353|PAT-024421|FAC-MARR-009|Marrakech |TRIAGED     |2       |NULL        |Neurologie   |T-MAR-12|NULL       |2026-12-17T19:27:18Z|1              |
+|VIS-L0000932|PAT-008940|FAC-TANG-009|Tanger    |ARRIVED     |NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:27:19Z|1              |
+|VIS-L0000933|PAT-004401|FAC-CASA-007|Casablanca|ARRIVED     |NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:27:19Z|1              |
+|VIS-L0000554|PAT-000057|FAC-MARR-005|Marrakech |TRIAGED     |4       |NULL        |Urgences     |T-MAR-08|NULL       |2026-12-17T19:27:20Z|1              |
+|VIS-L0000681|PAT-034712|FAC-MARR-010|Marrakech |TRIAGED     |4       |NULL        |Traumatologie|T-MAR-13|NULL       |2026-12-17T19:27:20Z|1              |
+|VIS-L0000813|PAT-036318|FAC-MARR-009|Marrakech |TRIAGED     |4       |NULL        |Traumatologie|T-MAR-12|NULL       |2026-12-17T19:27:20Z|1              |
+|VIS-L0000557|PAT-005273|FAC-TANG-007|Tanger    |TRIAGED     |4       |NULL        |Traumatologie|T-TAN-11|NULL       |2026-12-17T19:27:21Z|1              |
++------------+----------+------------+----------+------------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+only showing top 10 rows
+
+[LATE-ACCEPTED] batch=3 visit=VIS-L0000381 status=TRIAGED city=Tanger event_time=2026-12-17 19:21:35 watermark=None retard≈6.9 min -> encore pris en compte (au-dessus du watermark)
+[LATE-ACCEPTED] batch=3 visit=VIS-L0000652 status=ARRIVED city=Casablanca event_time=2026-12-17 19:22:57 watermark=None retard≈5.6 min -> encore pris en compte (au-dessus du watermark)
+[LATE-ACCEPTED] batch=3 visit=VIS-L0000664 status=ARRIVED city=Tanger event_time=2026-12-17 19:23:05 watermark=None retard≈5.4 min -> encore pris en compte (au-dessus du watermark)
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++-------------------+-------------------+----------+----------+
+|debut              |fin                |city      |evenements|
++-------------------+-------------------+----------+----------+
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Rabat     |139       |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Tanger    |119       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Casablanca|135       |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Rabat     |114       |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Casablanca|112       |
+|2026-12-17 19:15:00|2026-12-17 19:20:00|Tanger    |108       |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Marrakech |133       |
+|2026-12-17 19:25:00|2026-12-17 19:30:00|Casablanca|131       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Rabat     |137       |
+|2026-12-17 19:20:00|2026-12-17 19:25:00|Tanger    |138       |
++-------------------+-------------------+----------+----------+
+
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++------------+----------+------------+----------+-------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+|visit_id    |patient_id|facility_id |city      |status |priority|wait_minutes|department   |desk_id |transfer_to|event_time          |kafka_partition|
++------------+----------+------------+----------+-------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+|VIS-L0000157|PAT-037175|FAC-RABA-005|Rabat     |TRIAGED|3       |NULL        |Urgences     |T-RAB-07|NULL       |2026-12-17T19:29:36Z|1              |
+|VIS-L0000835|PAT-026271|FAC-TANG-001|Tanger    |TRIAGED|3       |NULL        |Pediatrie    |T-TAN-01|NULL       |2026-12-17T19:29:39Z|1              |
+|VIS-L0000066|PAT-002983|FAC-CASA-005|Casablanca|TRIAGED|3       |NULL        |Urgences     |T-CAS-08|NULL       |2026-12-17T19:29:40Z|1              |
+|VIS-L0000281|PAT-020968|FAC-TANG-005|Tanger    |TRIAGED|4       |NULL        |Neurologie   |T-TAN-07|NULL       |2026-12-17T19:29:41Z|1              |
+|VIS-L0001041|PAT-012651|FAC-MARR-001|Marrakech |ARRIVED|NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:29:43Z|1              |
+|VIS-L0001042|PAT-016060|FAC-RABA-007|Rabat     |ARRIVED|NULL    |NULL        |NULL         |NULL    |NULL       |2026-12-17T19:29:44Z|1              |
+|VIS-L0000077|PAT-006856|FAC-RABA-002|Rabat     |TRIAGED|3       |NULL        |Cardiologie  |T-RAB-04|NULL       |2026-12-17T19:29:45Z|1              |
+|VIS-L0000179|PAT-001747|FAC-TANG-001|Tanger    |TRIAGED|3       |NULL        |Pediatrie    |T-TAN-02|NULL       |2026-12-17T19:29:47Z|1              |
+|VIS-L0000297|PAT-035686|FAC-RABA-003|Rabat     |TRIAGED|3       |NULL        |Traumatologie|T-RAB-05|NULL       |2026-12-17T19:29:50Z|1              |
+|VIS-L0000779|PAT-031143|FAC-MARR-005|Marrakech |TRIAGED|3       |NULL        |Pediatrie    |T-MAR-08|NULL       |2026-12-17T19:29:56Z|1              |
++------------+----------+------------+----------+-------+--------+------------+-------------+--------+-----------+--------------------+---------------+
+only showing top 10 rows
+
+[WATERMARK] batch=2 lignes_entrée=227 max_event_time=2026-12-17T19:29:36.000Z watermark=2026-12-17T19:17:44.000Z lignes_ignorées_par_watermark=0
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++----------+--------+-----+
+|city      |priority|count|
++----------+--------+-----+
+|Casablanca|1       |11   |
+|Casablanca|2       |21   |
+|Casablanca|3       |45   |
+|Casablanca|4       |28   |
+|Casablanca|5       |6    |
+|Marrakech |1       |10   |
+|Marrakech |2       |30   |
+|Marrakech |3       |50   |
+|Marrakech |4       |31   |
+|Marrakech |5       |6    |
+|Rabat     |1       |6    |
+|Rabat     |2       |26   |
+|Rabat     |3       |49   |
+|Rabat     |4       |27   |
+|Rabat     |5       |7    |
+|Tanger    |1       |9    |
+|Tanger    |2       |26   |
+|Tanger    |3       |38   |
+|Tanger    |4       |30   |
+|Tanger    |5       |14   |
+
+# Journal watermark / retards
+[WATERMARK] batch=0 lignes_entrée=0 max_event_time=None watermark=1970-01-01T00:00:00.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=1 lignes_entrée=1306 max_event_time=2026-12-17T19:27:44.000Z watermark=1970-01-01T00:00:00.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=2 lignes_entrée=227 max_event_time=2026-12-17T19:29:36.000Z watermark=2026-12-17T19:17:44.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=3 lignes_entrée=107 max_event_time=2026-12-17T19:30:37.000Z watermark=2026-12-17T19:19:36.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=4 lignes_entrée=87 max_event_time=2026-12-17T19:31:22.000Z watermark=2026-12-17T19:20:37.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=5 lignes_entrée=200 max_event_time=2026-12-17T19:33:02.000Z watermark=2026-12-17T19:21:22.000Z lignes_ignorées_par_watermark=1
+[WATERMARK] batch=6 lignes_entrée=200 max_event_time=2026-12-17T19:34:41.000Z watermark=2026-12-17T19:23:02.000Z lignes_ignorées_par_watermark=1
+[WATERMARK] batch=7 lignes_entrée=200 max_event_time=2026-12-17T19:36:22.000Z watermark=2026-12-17T19:24:41.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=8 lignes_entrée=200 max_event_time=2026-12-17T19:38:02.000Z watermark=2026-12-17T19:26:22.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=9 lignes_entrée=200 max_event_time=2026-12-17T19:39:41.000Z watermark=2026-12-17T19:28:02.000Z lignes_ignorées_par_watermark=1
+[WATERMARK] batch=10 lignes_entrée=200 max_event_time=2026-12-17T19:41:22.000Z watermark=2026-12-17T19:29:41.000Z lignes_ignorées_par_watermark=0
+[WATERMARK] batch=11 lignes_entrée=200 max_event_time=2026-12-17T19:43:02.000Z watermark=2026-12-17T19:31:22.000Z lignes_ignorées_par_watermark=0
+[LATE-DROPPED] batch=5 visit=VIS-L0000321 status=ARRIVED city=Rabat event_time=2026-12-17 19:19:02 watermark=2026-12-17 19:20:37 retard≈12.3 min (kafka p2/o2720) -> ignoré par l'agrégation fenêtrée
+[LATE-DROPPED] batch=6 visit=VIS-L0000461 status=ARRIVED city=Marrakech event_time=2026-12-17 19:20:23 watermark=2026-12-17 19:21:22 retard≈12.7 min (kafka p1/o2766) -> ignoré par l'agrégation fenêtrée
+[LATE-DROPPED] batch=6 visit=VIS-L0000330 status=ARRIVED city=Rabat event_time=2026-12-17 19:19:07 watermark=2026-12-17 19:21:22 retard≈13.9 min (kafka p0/o2714) -> ignoré par l'agrégation fenêtrée
+[LATE-DROPPED] batch=6 visit=VIS-L0000483 status=ARRIVED city=Rabat event_time=2026-12-17 19:20:36 watermark=2026-12-17 19:21:22 retard≈12.4 min (kafka p2/o2801) -> ignoré par l'agrégation fenêtrée
+[LATE-DROPPED] batch=7 visit=VIS-L0000553 status=ARRIVED city=Rabat event_time=2026-12-17 19:21:19 watermark=2026-12-17 19:23:02 retard≈13.4 min (kafka p1/o2854) -> ignoré par l'agrégation fenêtrée
+[LATE-DROPPED] batch=7 visit=VIS-L0000484 status=TRIAGED city=Rabat event_time=2026-12-17 19:22:36 watermark=2026-12-17 19:23:02 retard≈12.1 min (kafka p0/o2772) -> ignoré par l'agrégation fenêtrée
+[LATE-ACCEPTED] batch=5 visit=VIS-L0000518 status=ARRIVED city=Marrakech event_time=2026-12-17 19:20:57 watermark=2026-12-17 19:20:37 retard≈10.4 min -> encore pris en compte (au-dessus du watermark)
+[LATE-ACCEPTED] batch=5 visit=VIS-L0000863 status=ARRIVED city=Casablanca event_time=2026-12-17 19:25:59 watermark=2026-12-17 19:20:37 retard≈5.4 min -> encore pris en compte (au-dessus du watermark)
+[LATE-ACCEPTED] batch=6 visit=VIS-L0000646 status=TRIAGED city=Marrakech event_time=2026-12-17 19:26:51 watermark=2026-12-17 19:21:22 retard≈6.2 min -> encore pris en compte (au-dessus du watermark)
+[LATE-ACCEPTED] batch=6 visit=VIS-L0000615 status=ARRIVED city=Casablanca event_time=2026-12-17 19:22:23 watermark=2026-12-17 19:21:22 retard≈10.7 min -> encore pris en compte (au-dessus du watermark)

@@ -111,6 +111,184 @@ def publish_kafka(events, bootstrap_servers, topic):
     producer.close()
 
 
+# ---------------------------------------------------------------------------
+# Mode Kafka "live" (Partie 4 / Partie 5) : flux continu à débit fixe.
+#   python producer.py --mode kafka --rate 20
+# - event_time proche de l'heure courante (UTC, horloge simulée accélérable via --speed)
+# - ~5 % d'événements publiés en retard (1 à 15 minutes de temps-événement)
+# - ~2 % de doublons (même visit_id, même status, message identique)
+# - wait_minutes = délai ARRIVED -> CARE_STARTED
+# - desk_id propre à chaque établissement (ex. T-CAS-03)
+# - transferts réalistes : dans le groupe hospitalier, ou vers un CHU hors groupe
+# ---------------------------------------------------------------------------
+
+CITY_CODES = {"Casablanca": "CAS", "Rabat": "RAB", "Marrakech": "MAR", "Tanger": "TAN"}
+LIVE_DEPARTMENTS = ["Urgences", "Cardiologie", "Neurologie", "Traumatologie", "Pediatrie"]
+
+
+def load_facilities():
+    path = Path(__file__).resolve().parent / "facilities.json"
+    if path.exists():
+        with path.open(encoding="utf-8") as handle:
+            return json.load(handle)
+    # Repli : référentiel minimal construit à partir de CITY_FACILITIES.
+    return [
+        {"facility_id": fid, "city": city, "hospital_group": city, "type": "CHU" if fid.endswith("001") else "CLINIQUE"}
+        for city, fids in CITY_FACILITIES.items() for fid in fids
+    ]
+
+
+def iso_z(moment):
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def stream_live(bootstrap_servers, topic, rate, speed, duration, late_ratio, dup_ratio, transfer_ratio, seed):
+    import heapq
+    import itertools
+
+    try:
+        from kafka import KafkaProducer
+    except ImportError as exc:
+        raise RuntimeError("Le module kafka-python est requis: pip install kafka-python") from exc
+
+    rng = random.Random(seed)
+    facilities = load_facilities()
+    by_id = {f["facility_id"]: f for f in facilities}
+    weights = [max(f.get("beds", 100), 30) for f in facilities]  # les grands établissements reçoivent plus de passages
+    chus = [f for f in facilities if f["type"] == "CHU"]
+    desks = {}
+    city_desk_counter = {}
+    for f in facilities:
+        code = CITY_CODES.get(f["city"], f["city"][:3].upper())
+        n_desks = 2 if f.get("beds", 0) >= 400 else 1
+        ids = []
+        for _ in range(n_desks):
+            city_desk_counter[code] = city_desk_counter.get(code, 0) + 1
+            ids.append(f"T-{code}-{city_desk_counter[code]:02d}")
+        desks[f["facility_id"]] = ids
+
+    producer = KafkaProducer(
+        bootstrap_servers=bootstrap_servers,
+        value_serializer=lambda value: json.dumps(value, ensure_ascii=False).encode("utf-8"),
+        key_serializer=lambda key: key.encode("utf-8"),
+        acks="all",
+        linger_ms=20,
+    )
+
+    wall_start = time.time()
+    sim_start = datetime.now(timezone.utc)
+
+    def sim_now():
+        return sim_start + timedelta(seconds=(time.time() - wall_start) * speed)
+
+    seq = itertools.count()
+    pending = []   # (event_time, seq, event) : événements futurs du cycle de vie des passages
+    delayed = []   # (release_wall_time, seq, event) : événements retenus (en retard)
+    visit_counter = itertools.count(1)
+    run_id = format(int(wall_start), "x").upper()  # unique par lancement : évite de réutiliser des visit_id
+    stats = {"sent": 0, "late": 0, "dup": 0, "visits": 0}
+
+    def pick_transfer_target(origin):
+        same_group = [f for f in facilities
+                      if f["hospital_group"] == origin["hospital_group"] and f["facility_id"] != origin["facility_id"]]
+        if rng.random() < 0.85 and same_group:
+            # dans le groupe, de préférence vers un CHU / hôpital régional
+            w = [5 if f["type"] == "CHU" else 3 if f["type"] == "HOPITAL_REGIONAL" else 1 for f in same_group]
+            return rng.choices(same_group, weights=w)[0]
+        other_chus = [f for f in chus if f["hospital_group"] != origin["hospital_group"]]
+        return rng.choice(other_chus) if other_chus else rng.choice(same_group)
+
+    def new_visit(arrival_time, facility=None, patient_id=None):
+        facility = facility or rng.choices(facilities, weights=weights)[0]
+        visit_id = f"VIS-{run_id}-{next(visit_counter):06d}"
+        patient_id = patient_id or f"PAT-{rng.randint(1, 40000):06d}"
+        stats["visits"] += 1
+        fid, city = facility["facility_id"], facility["city"]
+        department = rng.choice(LIVE_DEPARTMENTS)
+        priority = rng.choices([1, 2, 3, 4, 5], weights=[7, 18, 40, 25, 10])[0]
+
+        triage_time = arrival_time + timedelta(minutes=rng.randint(2, 15))
+        low, high = {1: (2, 10), 2: (5, 25), 3: (10, 45), 4: (20, 90), 5: (30, 150)}[priority]
+        care_time = triage_time + timedelta(minutes=rng.randint(low, high))
+        wait = int((care_time - arrival_time).total_seconds() // 60)
+        end_time = care_time + timedelta(minutes=rng.randint(15, 120))
+        transferred = rng.random() < transfer_ratio * (2 if priority <= 2 else 0.5)
+
+        arrived = base_event(visit_id, patient_id, fid, city, "ARRIVED", iso_z(arrival_time))
+        triaged = base_event(visit_id, patient_id, fid, city, "TRIAGED", iso_z(triage_time))
+        triaged.update(priority=priority, department=department, desk_id=rng.choice(desks[fid]))
+        care = base_event(visit_id, patient_id, fid, city, "CARE_STARTED", iso_z(care_time))
+        care.update(priority=priority, department=department, wait_minutes=wait)
+        if transferred:
+            target = pick_transfer_target(facility)
+            final = base_event(visit_id, patient_id, fid, city, "TRANSFERRED", iso_z(end_time))
+            final.update(priority=priority, department=department, transfer_to=target["facility_id"])
+            final["_follow_up"] = target["facility_id"]   # interne : crée le passage à destination
+        else:
+            final = base_event(visit_id, patient_id, fid, city, "DISCHARGED", iso_z(end_time))
+            final.update(priority=priority, department=department)
+        for event, moment in ((triaged, triage_time), (care, care_time), (final, end_time)):
+            heapq.heappush(pending, (moment, next(seq), event))
+        return arrived
+
+    def send(event):
+        follow_up = event.pop("_follow_up", None)
+        producer.send(topic, key=event["visit_id"], value=event)
+        stats["sent"] += 1
+        if follow_up:  # le patient transféré arrive dans l'établissement de destination
+            arrival = datetime.strptime(event["event_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            arrival += timedelta(minutes=rng.randint(15, 60))
+            heapq.heappush(pending, (arrival, next(seq),
+                                     {"_new_visit": True, "facility": follow_up, "patient": event["patient_id"]}))
+        if rng.random() < dup_ratio:  # doublon : même message renvoyé juste après
+            stats["dup"] += 1
+            heapq.heappush(delayed, (time.time() + rng.uniform(0.2, 3.0), next(seq), dict(event)))
+
+    print(f"Flux live -> topic={topic} rate={rate} evt/s speed=x{speed} retard~{late_ratio:.0%} doublons~{dup_ratio:.0%}",
+          flush=True)
+    interval = 1.0 / rate
+    next_tick = time.time()
+    last_report = time.time()
+    try:
+        while duration <= 0 or time.time() - wall_start < duration:
+            now_wall, now_sim = time.time(), sim_now()
+            if delayed and delayed[0][0] <= now_wall:
+                _, _, event = heapq.heappop(delayed)
+            elif pending and pending[0][0] <= now_sim:
+                _, _, event = heapq.heappop(pending)
+                if event.get("_new_visit"):
+                    event = new_visit(now_sim, by_id[event["facility"]], event["patient"])
+            else:
+                event = new_visit(now_sim)
+            if not event.get("_late_done") and rng.random() < late_ratio:
+                # tablette de triage hors réseau : l'événement garde son event_time mais part plus tard
+                event["_late_done"] = True
+                delay_minutes = rng.uniform(1, 15)
+                heapq.heappush(delayed, (now_wall + delay_minutes * 60 / speed, next(seq), event))
+                stats["late"] += 1
+                continue
+            event.pop("_late_done", None)
+            send(event)
+
+            next_tick += interval
+            sleep_for = next_tick - time.time()
+            if sleep_for > 0:
+                time.sleep(sleep_for)
+            else:
+                next_tick = time.time()
+            if time.time() - last_report >= 10:
+                last_report = time.time()
+                print(f"[{iso_z(sim_now())}] envoyés={stats['sent']} passages={stats['visits']} "
+                      f"retardés={stats['late']} doublons={stats['dup']}", flush=True)
+    except KeyboardInterrupt:
+        print("Arrêt demandé.", flush=True)
+    finally:
+        producer.flush()
+        producer.close()
+        print(f"Total: envoyés={stats['sent']} passages={stats['visits']} retardés={stats['late']} "
+              f"doublons={stats['dup']}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Générateur UrgenceNet.ma")
     parser.add_argument("--mode", choices=["file", "kafka"], default="file")
@@ -120,7 +298,20 @@ def main():
     parser.add_argument("--bootstrap-server", default="kafka:9092")
     default_output = str(Path(__file__).resolve().parent / "urgences_history.jsonl")
     parser.add_argument("--output", default=default_output)
+    # Options du mode live (actif dès que --rate est fourni avec --mode kafka)
+    parser.add_argument("--rate", type=float, default=None, help="Mode live : événements par seconde (ex. 20)")
+    parser.add_argument("--speed", type=float, default=1.0,
+                        help="Mode live : accélération de l'horloge événementielle (1 = temps réel)")
+    parser.add_argument("--duration", type=float, default=0, help="Mode live : durée en secondes (0 = infini)")
+    parser.add_argument("--late-ratio", type=float, default=0.05)
+    parser.add_argument("--dup-ratio", type=float, default=0.02)
+    parser.add_argument("--transfer-ratio", type=float, default=0.05)
     args = parser.parse_args()
+
+    if args.mode == "kafka" and args.rate:
+        stream_live(args.bootstrap_server, args.topic, args.rate, args.speed, args.duration,
+                    args.late_ratio, args.dup_ratio, args.transfer_ratio, args.seed)
+        return
 
     events = generate_events(args.n, args.seed)
     passage_count = len({event["visit_id"] for event in events})
