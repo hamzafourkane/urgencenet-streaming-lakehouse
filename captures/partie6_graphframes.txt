@@ -1,0 +1,157 @@
+##### CONSTRUCTION DU GRAPHE
+Bronze : 50000 événements | Silver : 49020 | doublons supprimés : 980
+Transferts : 676 | incohérents (exclus du graphe) : 6
++-----------------------+-----------+------------+------------+--------------+
+|probleme               |visit_id   |src         |dst         |hospital_group|
++-----------------------+-----------+------------+------------+--------------+
+|destination inexistante|VIS-G000179|FAC-RABA-005|FAC-XXXX-999|GHT-Nord      |
+|destination inexistante|VIS-G000177|FAC-MARR-010|FAC-XXXX-999|GHT-Sud       |
+|destination inexistante|VIS-G000178|FAC-MARR-008|FAC-XXXX-999|GHT-Sud       |
+|transfert vers soi-même|VIS-G000180|FAC-TANG-005|FAC-TANG-005|GHT-Nord      |
+|transfert vers soi-même|VIS-G000181|FAC-MARR-003|FAC-MARR-003|GHT-Sud       |
+|transfert vers soi-même|VIS-G000182|FAC-RABA-009|FAC-RABA-009|GHT-Nord      |
++-----------------------+-----------+------------+------------+--------------+
+
+[PARQUET] s3a://lake/gold/graph_analysis/data_quality/
+Sommets : 6684 | arêtes : 25380 | collisions d'identifiants : 0 | arêtes sans sommet : 0
+[PARQUET] s3a://lake/gold/graph_analysis/model/vertices/
+[PARQUET] s3a://lake/gold/graph_analysis/model/edges/
+
+##### GRAPHFRAMES
+=== 1. Sommets par groupe et par type
++--------------+----------+--------+-------+
+|hospital_group|DEPARTMENT|FACILITY|PATIENT|
++--------------+----------+--------+-------+
+|GHT-Atlantique|        50|      10|   1655|
+|      GHT-Nord|       100|      20|   3187|
+|       GHT-Sud|        50|      10|   1602|
++--------------+----------+--------+-------+
+
+=== 1. Arêtes par groupe et par type
++--------------+-----------+--------------+--------------+----------+
+|hospital_group|ADMITTED_AT|HAS_DEPARTMENT|TRANSFERRED_TO|TREATED_IN|
++--------------+-----------+--------------+--------------+----------+
+|GHT-Atlantique|       3163|            50|           185|      3163|
+|      GHT-Nord|       6033|           100|           286|      6033|
+|       GHT-Sud|       3059|            50|           199|      3059|
++--------------+-----------+--------------+--------------+----------+
+
+=== 2. Transferts entre groupes (autorisés uniquement vers un CHU)
++--------------+----------------------------------+----------------------------------+-----------------+
+|hospital_group|entre groupes, hors CHU : INTERDIT|entre groupes, vers CHU : autorisé|interne au groupe|
++--------------+----------------------------------+----------------------------------+-----------------+
+|GHT-Atlantique|5                                 |26                                |154              |
+|GHT-Nord      |4                                 |33                                |249              |
+|GHT-Sud       |1                                 |17                                |181              |
++--------------+----------------------------------+----------------------------------+-----------------+
+
+[PARQUET] s3a://lake/gold/graph_analysis/control/cross_group_transfers/
+=== 3. Chaînes A -> B -> C d'un même patient : 43
++----------+------------+------------+------------+-------------------+-------------------+
+|patient_id|a           |b           |c           |transfert_1        |transfert_2        |
++----------+------------+------------+------------+-------------------+-------------------+
+|PAT-002164|FAC-MARR-005|FAC-MARR-002|FAC-MARR-009|2026-11-01 11:38:31|2026-11-01 16:53:31|
+|PAT-006390|FAC-CASA-009|FAC-CASA-010|FAC-CASA-003|2026-11-01 16:23:45|2026-11-01 18:35:45|
+|PAT-004418|FAC-MARR-007|FAC-MARR-001|FAC-MARR-005|2026-11-01 16:38:05|2026-11-01 19:11:05|
+|PAT-006390|FAC-CASA-010|FAC-CASA-003|FAC-CASA-009|2026-11-01 18:35:45|2026-11-01 22:29:45|
+|PAT-002824|FAC-RABA-007|FAC-RABA-002|FAC-TANG-006|2026-11-02 15:15:50|2026-11-02 16:53:50|
+|PAT-008469|FAC-TANG-003|FAC-TANG-005|FAC-TANG-010|2026-11-04 06:28:45|2026-11-04 10:14:45|
+|PAT-008469|FAC-TANG-005|FAC-TANG-010|FAC-RABA-001|2026-11-04 10:14:45|2026-11-04 13:16:45|
+|PAT-001374|FAC-RABA-009|FAC-RABA-006|FAC-CASA-001|2026-11-04 14:46:38|2026-11-04 17:24:38|
++----------+------------+------------+------------+-------------------+-------------------+
+only showing top 8 rows
+
+=== 3. Boucles A -> B -> A d'un même patient : 22
++----------+------------+------------+------------+-------------------+-------------------+
+|patient_id|a           |b           |c           |transfert_1        |transfert_2        |
++----------+------------+------------+------------+-------------------+-------------------+
+|PAT-008733|FAC-MARR-008|FAC-MARR-006|FAC-MARR-008|2026-11-01 14:43:56|2026-11-01 17:12:56|
+|PAT-006279|FAC-MARR-010|FAC-MARR-004|FAC-MARR-010|2026-11-02 05:00:35|2026-11-02 08:37:35|
+|PAT-001289|FAC-CASA-002|FAC-CASA-003|FAC-CASA-002|2026-11-02 16:58:53|2026-11-02 19:27:53|
+|PAT-002376|FAC-CASA-001|FAC-CASA-005|FAC-CASA-001|2026-11-02 17:49:59|2026-11-02 20:01:59|
+|PAT-000911|FAC-TANG-001|FAC-RABA-001|FAC-TANG-001|2026-11-03 08:37:21|2026-11-03 12:52:21|
+|PAT-008191|FAC-CASA-002|FAC-CASA-001|FAC-CASA-002|2026-11-04 11:23:11|2026-11-04 13:21:11|
+|PAT-003921|FAC-RABA-001|FAC-RABA-005|FAC-RABA-001|2026-11-05 18:40:32|2026-11-05 21:47:32|
+|PAT-003175|FAC-MARR-007|FAC-MARR-001|FAC-MARR-007|2026-11-05 21:53:44|2026-11-05 23:55:44|
++----------+------------+------------+------------+-------------------+-------------------+
+only showing top 8 rows
+
+[PARQUET] s3a://lake/gold/graph_analysis/motifs/chains/
+[PARQUET] s3a://lake/gold/graph_analysis/motifs/loops/
+=== 3. Patients admis dans plusieurs établissements : 3475
++-----------------+-----+
+|nb_etablissements|count|
++-----------------+-----+
+|                2| 2098|
+|                3|  924|
+|                4|  313|
+|                5|  107|
+|                6|   29|
+|                7|    4|
++-----------------+-----+
+
+[PARQUET] s3a://lake/gold/graph_analysis/motifs/multi_admissions/
+GHT-Atlantique : 154 transferts internes, 1 composante(s) connexe(s)
+GHT-Nord : 249 transferts internes, 1 composante(s) connexe(s)
+GHT-Sud : 181 transferts internes, 1 composante(s) connexe(s)
+=== 4. Temps GraphFrames (s) [groupe, degrés, composantes] : [('GHT-Atlantique', 0.89, 33.83), ('GHT-Nord', 0.62, 28.66), ('GHT-Sud', 0.55, 30.27)]
+=== 4. Établissements au degré très élevé dans leur groupe
++--------------+------------+--------------------------------+----------------+--------+---------+----------+---------------+---------------+
+|hospital_group|id          |name                            |facility_type   |inDegree|outDegree|part_recue|recoit_beaucoup|envoie_beaucoup|
++--------------+------------+--------------------------------+----------------+--------+---------+----------+---------------+---------------+
+|GHT-Atlantique|FAC-CASA-001|CHU Ibn Rochd                   |CHU             |39      |14       |0.253     |true           |false          |
+|GHT-Atlantique|FAC-CASA-005|CHU Casablanca Nord             |CHU             |39      |15       |0.253     |true           |false          |
+|GHT-Nord      |FAC-TANG-001|CHU Tanger-Tétouan              |CHU             |44      |15       |0.177     |true           |false          |
+|GHT-Nord      |FAC-RABA-001|CHU Ibn Sina                    |CHU             |34      |9        |0.137     |true           |false          |
+|GHT-Nord      |FAC-RABA-005|CHU Cheikh Zaid                 |CHU             |34      |15       |0.137     |true           |false          |
+|GHT-Nord      |FAC-RABA-002|Hôpital Universitaire Mohammed V|HOPITAL_REGIONAL|10      |26       |0.04      |false          |true           |
+|GHT-Sud       |FAC-MARR-003|Clinique Internationale         |CLINIQUE        |48      |14       |0.265     |true           |false          |
++--------------+------------+--------------------------------+----------------+--------+---------+----------+---------------+---------------+
+
+[PARQUET] s3a://lake/gold/graph_analysis/graphframes/facility_degrees/
+=== 5. Cas inhabituels par règle et par groupe
++------------------------+--------------+--------+-------+
+|regle                   |GHT-Atlantique|GHT-Nord|GHT-Sud|
++------------------------+--------------+--------+-------+
+|R1_transferts_repetes   |1             |1       |2      |
+|R2_concentration        |2             |0       |1      |
+|R3_boucle               |6             |9       |7      |
+|R4_inter_groupe_hors_chu|5             |4       |1      |
++------------------------+--------------+--------+-------+
+
++------------------------+------------+------+-----+-------------------------------------------------------------------------+--------------+
+|regle                   |entite      |valeur|seuil|motif                                                                    |hospital_group|
++------------------------+------------+------+-----+-------------------------------------------------------------------------+--------------+
+|R1_transferts_repetes   |PAT-000336  |5.0   |4.0  |5 transferts pour un même patient                                        |GHT-Sud       |
+|R1_transferts_repetes   |PAT-002116  |5.0   |4.0  |5 transferts pour un même patient                                        |GHT-Nord      |
+|R1_transferts_repetes   |PAT-003584  |4.0   |4.0  |4 transferts pour un même patient                                        |GHT-Sud       |
+|R1_transferts_repetes   |PAT-008683  |4.0   |4.0  |4 transferts pour un même patient                                        |GHT-Atlantique|
+|R2_concentration        |FAC-CASA-001|0.253 |0.2  |reçoit 25.3 % des transferts du groupe ; type CHU (rôle attendu)         |GHT-Atlantique|
+|R2_concentration        |FAC-CASA-005|0.253 |0.2  |reçoit 25.3 % des transferts du groupe ; type CHU (rôle attendu)         |GHT-Atlantique|
+|R2_concentration        |FAC-MARR-003|0.265 |0.2  |reçoit 26.5 % des transferts du groupe ; type CLINIQUE (inhabituel)      |GHT-Sud       |
+|R4_inter_groupe_hors_chu|VIS-G000067 |1.0   |1.0  |FAC-CASA-010 (GHT-Atlantique) > FAC-TANG-009 (GHT-Nord, HOPITAL_REGIONAL)|GHT-Atlantique|
+|R4_inter_groupe_hors_chu|VIS-G000069 |1.0   |1.0  |FAC-MARR-003 (GHT-Sud) > FAC-CASA-003 (GHT-Atlantique, CLINIQUE)         |GHT-Sud       |
+|R4_inter_groupe_hors_chu|VIS-G000071 |1.0   |1.0  |FAC-CASA-009 (GHT-Atlantique) > FAC-TANG-002 (GHT-Nord, HOPITAL_REGIONAL)|GHT-Atlantique|
+|R4_inter_groupe_hors_chu|VIS-G000073 |1.0   |1.0  |FAC-CASA-010 (GHT-Atlantique) > FAC-TANG-003 (GHT-Nord, CLINIQUE)        |GHT-Atlantique|
+|R4_inter_groupe_hors_chu|VIS-G000075 |1.0   |1.0  |FAC-TANG-010 (GHT-Nord) > FAC-CASA-010 (GHT-Atlantique, CLINIQUE)        |GHT-Nord      |
+|R4_inter_groupe_hors_chu|VIS-G000077 |1.0   |1.0  |FAC-TANG-006 (GHT-Nord) > FAC-MARR-009 (GHT-Sud, HOPITAL_REGIONAL)       |GHT-Nord      |
+|R4_inter_groupe_hors_chu|VIS-G000079 |1.0   |1.0  |FAC-CASA-002 (GHT-Atlantique) > FAC-TANG-006 (GHT-Nord, HOPITAL_REGIONAL)|GHT-Atlantique|
+|R4_inter_groupe_hors_chu|VIS-G000081 |1.0   |1.0  |FAC-TANG-006 (GHT-Nord) > FAC-MARR-010 (GHT-Sud, CLINIQUE)               |GHT-Nord      |
+|R4_inter_groupe_hors_chu|VIS-G000083 |1.0   |1.0  |FAC-TANG-010 (GHT-Nord) > FAC-CASA-010 (GHT-Atlantique, CLINIQUE)        |GHT-Nord      |
+|R4_inter_groupe_hors_chu|VIS-G000085 |1.0   |1.0  |FAC-CASA-010 (GHT-Atlantique) > FAC-MARR-009 (GHT-Sud, HOPITAL_REGIONAL) |GHT-Atlantique|
++------------------------+------------+------+-----+-------------------------------------------------------------------------+--------------+
+
+[PARQUET] s3a://lake/gold/graph_analysis/anomalies/
+=== 6. Évaluation des règles
++------------------------+--------+-------+--------+------+-------+
+|regle                   |injectes|alertes|corrects|a_tort|manques|
++------------------------+--------+-------+--------+------+-------+
+|R1_transferts_repetes   |6       |4      |4       |0     |2      |
+|R2_concentration        |1       |3      |1       |2     |0      |
+|R3_boucle               |11      |22     |8       |14    |3      |
+|R4_inter_groupe_hors_chu|10      |10     |10      |0     |0      |
++------------------------+--------+-------+--------+------+-------+
+
+R3 : sur 14 alertes à tort, 14 sont des retours normaux après CHU
+R3 manqués : ['A-B-C-A', 'A-B-C-A', 'A-B-C-A']
+R1 manqués (nombre de transferts) : [3, 3]

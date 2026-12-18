@@ -1,0 +1,201 @@
+{
+ "boucle": [
+  {
+   "patient_id": "PAT-003068",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-004996",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-006279",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-001289",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-006785",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-008733",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-006970",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-004470",
+   "forme": "A-B-A"
+  },
+  {
+   "patient_id": "PAT-006390",
+   "forme": "A-B-C-A"
+  },
+  {
+   "patient_id": "PAT-003048",
+   "forme": "A-B-C-A"
+  },
+  {
+   "patient_id": "PAT-002628",
+   "forme": "A-B-C-A"
+  }
+ ],
+ "transferts_repetes": [
+  {
+   "patient_id": "PAT-002257",
+   "transferts": 3
+  },
+  {
+   "patient_id": "PAT-008469",
+   "transferts": 3
+  },
+  {
+   "patient_id": "PAT-003584",
+   "transferts": 4
+  },
+  {
+   "patient_id": "PAT-008683",
+   "transferts": 4
+  },
+  {
+   "patient_id": "PAT-002116",
+   "transferts": 5
+  },
+  {
+   "patient_id": "PAT-000336",
+   "transferts": 5
+  }
+ ],
+ "inter_groupe_non_chu": [
+  {
+   "patient_id": "PAT-007928",
+   "visit_id": "VIS-G000067"
+  },
+  {
+   "patient_id": "PAT-003089",
+   "visit_id": "VIS-G000069"
+  },
+  {
+   "patient_id": "PAT-007403",
+   "visit_id": "VIS-G000071"
+  },
+  {
+   "patient_id": "PAT-000790",
+   "visit_id": "VIS-G000073"
+  },
+  {
+   "patient_id": "PAT-000742",
+   "visit_id": "VIS-G000075"
+  },
+  {
+   "patient_id": "PAT-002841",
+   "visit_id": "VIS-G000077"
+  },
+  {
+   "patient_id": "PAT-003203",
+   "visit_id": "VIS-G000079"
+  },
+  {
+   "patient_id": "PAT-000560",
+   "visit_id": "VIS-G000081"
+  },
+  {
+   "patient_id": "PAT-006540",
+   "visit_id": "VIS-G000083"
+  },
+  {
+   "patient_id": "PAT-001139",
+   "visit_id": "VIS-G000085"
+  }
+ ],
+ "concentration": [
+  {
+   "facility_id": "FAC-MARR-003"
+  }
+ ],
+ "destination_inexistante": [
+  {
+   "visit_id": "VIS-G000177"
+  },
+  {
+   "visit_id": "VIS-G000178"
+  },
+  {
+   "visit_id": "VIS-G000179"
+  }
+ ],
+ "auto_transfert": [
+  {
+   "visit_id": "VIS-G000180"
+  },
+  {
+   "visit_id": "VIS-G000181"
+  },
+  {
+   "visit_id": "VIS-G000182"
+  }
+ ],
+ "retours_normaux": [
+  {
+   "patient_id": "PAT-002297",
+   "visit_id": "VIS-G000223"
+  },
+  {
+   "patient_id": "PAT-007175",
+   "visit_id": "VIS-G001598"
+  },
+  {
+   "patient_id": "PAT-007844",
+   "visit_id": "VIS-G002346"
+  },
+  {
+   "patient_id": "PAT-006286",
+   "visit_id": "VIS-G003952"
+  },
+  {
+   "patient_id": "PAT-003921",
+   "visit_id": "VIS-G003990"
+  },
+  {
+   "patient_id": "PAT-003175",
+   "visit_id": "VIS-G004176"
+  },
+  {
+   "patient_id": "PAT-007966",
+   "visit_id": "VIS-G004541"
+  },
+  {
+   "patient_id": "PAT-008191",
+   "visit_id": "VIS-G005259"
+  },
+  {
+   "patient_id": "PAT-007873",
+   "visit_id": "VIS-G007983"
+  },
+  {
+   "patient_id": "PAT-005976",
+   "visit_id": "VIS-G009563"
+  },
+  {
+   "patient_id": "PAT-002376",
+   "visit_id": "VIS-G009627"
+  },
+  {
+   "patient_id": "PAT-002723",
+   "visit_id": "VIS-G010868"
+  },
+  {
+   "patient_id": "PAT-000911",
+   "visit_id": "VIS-G011229"
+  },
+  {
+   "patient_id": "PAT-001028",
+   "visit_id": "VIS-G011253"
+  }
+ ]
+}

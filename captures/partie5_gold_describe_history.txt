@@ -1,0 +1,79 @@
+=== Gold kpi_facility_10min : 355 lignes, 9 fenêtres de 10 min
++-------------------+-------------------+------------+--------------------------------+----------+--------------+-----------+-------------------+-------------------+
+|window_start       |window_end         |facility_id |facility_name                   |city      |hospital_group|nb_passages|nb_prises_en_charge|delai_attente_moyen|
++-------------------+-------------------+------------+--------------------------------+----------+--------------+-----------+-------------------+-------------------+
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-005|CHU Casablanca Nord             |Casablanca|GHT-Atlantique|23         |17                 |41.71              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-RABA-001|CHU Ibn Sina                    |Rabat     |GHT-Nord      |20         |28                 |33.54              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-MARR-001|CHU Mohammed VI Marrakech       |Marrakech |GHT-Sud       |18         |23                 |44.39              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-TANG-001|CHU Tanger-Tétouan              |Tanger    |GHT-Nord      |17         |22                 |39.14              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-TANG-005|CHU El Balia                    |Tanger    |GHT-Nord      |17         |18                 |44.89              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-MARR-005|CHU Harouchi                    |Marrakech |GHT-Sud       |16         |19                 |36.37              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-001|CHU Ibn Rochd                   |Casablanca|GHT-Atlantique|16         |18                 |42.72              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-MARR-002|Hôpital Ibn Nafiss              |Marrakech |GHT-Sud       |14         |8                  |46.63              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-002|Hôpital 20 Août                 |Casablanca|GHT-Atlantique|12         |15                 |43.67              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-RABA-002|Hôpital Universitaire Mohammed V|Rabat     |GHT-Nord      |10         |17                 |36.71              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-006|Hôpital Aïn Sebaâ               |Casablanca|GHT-Atlantique|10         |10                 |34.3               |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-RABA-009|Hôpital Souissi                 |Rabat     |GHT-Nord      |9          |6                  |31.0               |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-TANG-003|Clinique du Détroit             |Tanger    |GHT-Nord      |9          |8                  |51.25              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-009|Hôpital Anfa                    |Casablanca|GHT-Atlantique|9          |9                  |45.11              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-TANG-006|Hôpital Al Kortobi              |Tanger    |GHT-Nord      |9          |12                 |37.75              |
++-------------------+-------------------+------------+--------------------------------+----------+--------------+-----------+-------------------+-------------------+
+only showing top 15 rows
+
+=== Synthèse par groupe hospitalier (toutes fenêtres)
++--------------+--------+-------------------+
+|hospital_group|passages|delai_moyen_pondere|
++--------------+--------+-------------------+
+|GHT-Atlantique|869     |31.59              |
+|GHT-Nord      |1841    |31.29              |
+|GHT-Sud       |957     |31.92              |
++--------------+--------+-------------------+
+
+=== DESCRIBE HISTORY (kpi_facility_10min)
++-------+-------------------+----------------+------------------------------------------------------------+------------------------------------------------------------+
+|version|          timestamp|       operation|                                         operationParameters|                                            operationMetrics|
++-------+-------------------+----------------+------------------------------------------------------------+------------------------------------------------------------+
+|      7|2026-12-18 01:02:03|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 118, numOutputByt...|
+|      6|2026-12-18 01:01:14|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 0, numOutputBytes...|
+|      5|2026-12-17 19:34:34|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 0, numOutputBytes...|
+|      4|2026-12-17 19:34:16|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 39, numOutputByte...|
+|      3|2026-12-17 19:33:51|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 39, numOutputByte...|
+|      2|2026-12-17 19:33:17|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 120, numOutputByt...|
+|      1|2026-12-17 19:32:43|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 39, numOutputByte...|
+|      0|2026-12-17 19:31:01|STREAMING UPDATE|{outputMode -> Append, queryId -> 964cb6b2-4bdd-41bc-ad5b...|{numRemovedFiles -> 0, numOutputRows -> 0, numOutputBytes...|
++-------+-------------------+----------------+------------------------------------------------------------+------------------------------------------------------------+
+
+=== Gold kpi_priority_sliding : 639 lignes
++-------------------+-------------------+------------+----------+--------------+--------+---------------+-----------------+
+|window_start       |window_end         |facility_id |city      |hospital_group|nb_tries|nb_prioritaires|taux_prioritaires|
++-------------------+-------------------+------------+----------+--------------+--------+---------------+-----------------+
+|2026-12-17 19:20:00|2026-12-17 19:30:00|FAC-CASA-009|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 19:45:00|2026-12-17 19:55:00|FAC-CASA-008|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 20:10:00|2026-12-17 20:20:00|FAC-CASA-004|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 19:30:00|2026-12-17 19:40:00|FAC-CASA-003|Casablanca|GHT-Atlantique|2       |2              |1.0              |
+|2026-12-17 20:40:00|2026-12-17 20:50:00|FAC-CASA-002|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 19:25:00|2026-12-17 19:35:00|FAC-CASA-003|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 20:10:00|2026-12-17 20:20:00|FAC-MARR-008|Marrakech |GHT-Sud       |1       |1              |1.0              |
+|2026-12-17 19:25:00|2026-12-17 19:35:00|FAC-CASA-004|Casablanca|GHT-Atlantique|1       |1              |1.0              |
+|2026-12-17 20:45:00|2026-12-17 20:55:00|FAC-RABA-008|Rabat     |GHT-Nord      |1       |1              |1.0              |
+|2026-12-17 19:20:00|2026-12-17 19:30:00|FAC-MARR-001|Marrakech |GHT-Sud       |1       |1              |1.0              |
++-------------------+-------------------+------------+----------+--------------+--------+---------------+-----------------+
+only showing top 10 rows
+
+=== Gold triage_desk_sessions : 115 lignes
++-------------------+-------------------+--------+------------+----------+--------------+----------+-------------------+-------------------+-----------------+
+|session_start      |session_end        |desk_id |facility_id |city      |hospital_group|nb_triages|premier_triage     |dernier_triage     |duree_session_min|
++-------------------+-------------------+--------+------------+----------+--------------+----------+-------------------+-------------------+-----------------+
+|2026-12-17 19:31:01|2026-12-17 20:56:17|T-RAB-04|FAC-RABA-002|Rabat     |GHT-Nord      |75        |2026-12-17 19:31:01|2026-12-17 20:51:17|85.3             |
+|2026-12-17 19:31:42|2026-12-17 20:56:47|T-TAN-02|FAC-TANG-001|Tanger    |GHT-Nord      |107       |2026-12-17 19:31:42|2026-12-17 20:51:47|85.1             |
+|2026-12-17 19:32:43|2026-12-17 20:56:34|T-RAB-01|FAC-RABA-001|Rabat     |GHT-Nord      |104       |2026-12-17 19:32:43|2026-12-17 20:51:34|83.9             |
+|2026-12-17 19:31:15|2026-12-17 20:52:26|T-TAN-01|FAC-TANG-001|Tanger    |GHT-Nord      |95        |2026-12-17 19:31:15|2026-12-17 20:47:26|81.2             |
+|2026-12-17 19:35:29|2026-12-17 20:52:42|T-CAS-11|FAC-CASA-007|Casablanca|GHT-Atlantique|51        |2026-12-17 19:35:29|2026-12-17 20:47:42|77.2             |
+|2026-12-17 19:35:20|2026-12-17 20:51:36|T-MAR-10|FAC-MARR-007|Marrakech |GHT-Sud       |50        |2026-12-17 19:35:20|2026-12-17 20:46:36|76.3             |
+|2026-12-17 19:29:26|2026-12-17 20:45:14|T-CAS-13|FAC-CASA-009|Casablanca|GHT-Atlantique|93        |2026-12-17 19:29:26|2026-12-17 20:40:14|75.8             |
+|2026-12-17 19:30:15|2026-12-17 20:45:53|T-RAB-03|FAC-RABA-002|Rabat     |GHT-Nord      |71        |2026-12-17 19:30:15|2026-12-17 20:40:53|75.6             |
+|2026-12-17 19:33:50|2026-12-17 20:48:59|T-TAN-11|FAC-TANG-007|Tanger    |GHT-Nord      |44        |2026-12-17 19:33:50|2026-12-17 20:43:59|75.2             |
+|2026-12-17 19:34:38|2026-12-17 20:44:54|T-CAS-03|FAC-CASA-002|Casablanca|GHT-Atlantique|53        |2026-12-17 19:34:38|2026-12-17 20:39:54|70.3             |
++-------------------+-------------------+--------+------------+----------+--------------+----------+-------------------+-------------------+-----------------+
+only showing top 10 rows
+

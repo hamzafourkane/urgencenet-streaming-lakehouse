@@ -1,0 +1,51 @@
+GRAPHX graphe complet : 6684 sommets, 25380 aretes
+GRAPHX plus grands degres du graphe complet : (821,FAC-TANG-001), (819,FAC-CASA-001), (811,FAC-RABA-005)
+GRAPHX GHT-Atlantique : 154 transferts, 54 liens, 1 composante(s), ecart max avec pageRank natif 4.4e-16, 10 iterations, temps (s) degres 0.28 composantes 0.98 pagerank 4.73
+GRAPHX GHT-Nord : 249 transferts, 144 liens, 1 composante(s), ecart max avec pageRank natif 1.3e-15, 10 iterations, temps (s) degres 0.33 composantes 0.89 pagerank 2.60
+GRAPHX GHT-Sud : 181 transferts, 63 liens, 1 composante(s), ecart max avec pageRank natif 8.9e-16, 9 iterations, temps (s) degres 0.32 composantes 0.41 pagerank 1.77
++--------------+------------+---------+----------+------+-------------------+-------------------+------------+
+|hospital_group|id          |in_degree|out_degree|degree|pagerank           |pagerank_reseau    |composante  |
++--------------+------------+---------+----------+------+-------------------+-------------------+------------+
+|GHT-Atlantique|FAC-CASA-001|39       |14        |53    |2.2238306914806585 |2.4751231110865994 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-005|39       |15        |54    |2.033880073842891  |2.942593758396689  |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-002|17       |25        |42    |1.29209819240118   |1.305873255668305  |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-006|13       |23        |36    |1.0706184460929395 |1.1244613367815244 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-009|17       |22        |39    |1.0102782544232052 |0.9678135205567766 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-003|9        |17        |26    |0.6007161242077814 |0.642050560634314  |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-007|6        |22        |28    |0.5218078319733758 |0.5237860725856949 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-010|7        |12        |19    |0.5061236206683076 |0.5305791919451204 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-008|5        |2         |7     |0.41169678274351   |0.3104580984569734 |FAC-CASA-001|
+|GHT-Atlantique|FAC-CASA-004|2        |2         |4     |0.3289499821661509 |0.3238874973869531 |FAC-CASA-001|
+|GHT-Nord      |FAC-TANG-001|44       |15        |59    |2.8356749858819645 |2.818397548470529  |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-005|34       |15        |49    |2.479626873763022  |2.6217114850398415 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-001|34       |9         |43    |2.4713547276206063 |2.1750221331894006 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-005|28       |13        |41    |2.213319481383354  |2.0693844813930147 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-006|14       |13        |27    |1.2916298735601404 |1.128011842046239  |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-009|17       |13        |30    |1.2063428129878853 |0.9968594211700854 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-002|10       |26        |36    |0.954126047920464  |0.7337273612830008 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-007|7        |20        |27    |0.8649091737305624 |0.736106056643145  |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-009|15       |14        |29    |0.7697249545306574 |0.6565025101647305 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-002|10       |13        |23    |0.6766408765477328 |0.6286944176808499 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-004|5        |4         |9     |0.6257612428023129 |0.5302821353199161 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-010|4        |14        |18    |0.5636191031367553 |0.4978267105804951 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-008|5        |3         |8     |0.5266456530963889 |0.4786378490031225 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-006|5        |13        |18    |0.47045663491626943|0.4416123070069609 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-003|5        |15        |20    |0.42175463859940016|0.39495478729639916|FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-010|2        |12        |14    |0.41416756779004843|0.3415348885416128 |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-003|3        |18        |21    |0.3886148481122598 |0.3489139071273183 |FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-008|3        |3         |6     |0.34431248781769497|0.314478782840093  |FAC-RABA-001|
+|GHT-Nord      |FAC-RABA-007|2        |12        |14    |0.265906365023553  |0.25322632684212676|FAC-RABA-001|
+|GHT-Nord      |FAC-TANG-004|2        |4         |6     |0.21541165077892857|0.19568127605729127|FAC-RABA-001|
+|GHT-Sud       |FAC-MARR-003|48       |14        |62    |2.1322211445706354 |2.1010506106560833 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-005|34       |26        |60    |1.7712167026349601 |2.0826112317701524 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-001|29       |26        |55    |1.579961819684923  |1.8151187298270017 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-002|16       |26        |42    |1.0020272813806363 |0.9622701026628359 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-006|18       |18        |36    |0.9438646686883633 |0.9865512521818891 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-009|10       |15        |25    |0.689992561480504  |0.6805336447489966 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-010|9        |19        |28    |0.524151172665092  |0.5610483010489453 |FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-007|7        |22        |29    |0.5202971677716304 |0.47096679590285034|FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-004|5        |8         |13    |0.46412164423039526|0.45146505828584055|FAC-MARR-001|
+|GHT-Sud       |FAC-MARR-008|5        |7         |12    |0.3721458368928596 |0.380191641720284  |FAC-MARR-001|
++--------------+------------+---------+----------+------+-------------------+-------------------+------------+
+
+GRAPHX TERMINE

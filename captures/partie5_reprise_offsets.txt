@@ -1,0 +1,95 @@
+##### 1. KAFKA-CONSUMER-GROUPS, pipeline arrêté
+##### 19:34:50 kafka-consumer-groups --describe (pipeline ARRÊTÉ)
+
+Consumer group 'urgencenet-partie5-silver' has no active members.
+
+GROUP                     TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+urgencenet-partie5-silver urgences        0          2733            2895            162             -               -               -
+urgencenet-partie5-silver urgences        1          2795            2963            168             -               -               -
+urgencenet-partie5-silver urgences        2          2896            3037            141             -               -               -
+
+##### liste des groupes
+urgencenet-partie5-silver
+
+##### 2. SILVER avant redémarrage
+=== Dernier fichier checkpoint offsets : s3a://lake/checkpoints/partie5/silver_clean/offsets/9
+v1
+{"batchWatermarkMs":1797539080000,"batchTimestampMs":1797536070026,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"urgences":{"2":2896,"1":2795,"0":2733}}
+=== Silver : 8237 lignes | doublons (partition, offset) = 0 | doublons (visit_id, status) = 0
++---------------+------+----------+
+|kafka_partition|lignes|max_offset|
++---------------+------+----------+
+|              0|  2673|      2732|
+|              1|  2727|      2794|
+|              2|  2837|      2895|
++---------------+------+----------+
+
+=== Kafka (jusqu'aux offsets du checkpoint) : 8424 messages | absents de Silver : 187
++--------------------------------------------------+-----+
+|raison                                            |count|
++--------------------------------------------------+-----+
+|non retrouvé : retard > watermark (ou perte)      |4    |
+|doublon supprimé (visit_id, status déjà en Silver)|183  |
++--------------------------------------------------+-----+
+
+Exemples non retrouvés :
++---------------+------------+------------+------------+--------------------+
+|kafka_partition|kafka_offset|visit_id    |status      |event_time          |
++---------------+------------+------------+------------+--------------------+
+|2              |1702        |VIS-L0001762|ARRIVED     |2026-12-17T19:56:57Z|
+|1              |1676        |VIS-L0001429|TRIAGED     |2026-12-17T19:56:41Z|
+|0              |1633        |VIS-L0000550|CARE_STARTED|2026-12-17T19:57:13Z|
+|0              |2220        |VIS-L0001948|TRIAGED     |2026-12-17T20:12:18Z|
++---------------+------------+------------+------------+--------------------+
+
+
+##### 3. REDÉMARRAGE
+[START] silver_clean id=631a5b99-a1e0-4278-8257-7e232458d272 runId=a2e2d3b6-6b0f-4796-af92-2a5b077cb44b
+[START] gold_tumbling id=964cb6b2-4bdd-41bc-ad5b-13ec1c06d9c8 runId=1ac3d45c-a473-4986-971b-ec700f698cc8
+[START] gold_sliding id=bff09428-afa4-4c22-a9b4-a04a2a12a23b runId=10dd4d05-f6b5-4572-a68d-e76647d1493a
+[START] gold_sessions id=176ff802-152b-4d46-92a1-46b541ab56aa runId=e50e6213-f9f8-4046-b0a3-265001d838b5
+[PROGRESS] silver_clean batch=10 lignes=3078 endOffset={'urgences': {'2': 3793, '1': 3842, '0': 3867}} watermark=2026-12-17T20:29:36.000Z
+[PROGRESS] silver_clean batch=11 lignes=0 endOffset={'urgences': {'2': 3793, '1': 3842, '0': 3867}} watermark=2026-12-17T20:57:55.000Z
+
+##### 4. KAFKA-CONSUMER-GROUPS après rattrapage
+
+Consumer group 'urgencenet-partie5-silver' has no active members.
+
+GROUP                     TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+urgencenet-partie5-silver urgences        0          3867            3867            0               -               -               -
+urgencenet-partie5-silver urgences        1          3842            3842            0               -               -               -
+urgencenet-partie5-silver urgences        2          3793            3793            0               -               -               -
+
+##### 5. SILVER après redémarrage
+=== Dernier fichier checkpoint offsets : s3a://lake/checkpoints/partie5/silver_clean/offsets/11
+v1
+{"batchWatermarkMs":1797541075000,"batchTimestampMs":1797555660089,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"urgences":{"2":3793,"1":3842,"0":3867}}
+=== Silver : 11266 lignes | doublons (partition, offset) = 0 | doublons (visit_id, status) = 0
++---------------+------+----------+
+|kafka_partition|lignes|max_offset|
++---------------+------+----------+
+|              0|  3786|      3866|
+|              1|  3763|      3841|
+|              2|  3717|      3792|
++---------------+------+----------+
+
+=== Kafka (jusqu'aux offsets du checkpoint) : 11502 messages | absents de Silver : 236
++--------------------------------------------------+-----+
+|raison                                            |count|
++--------------------------------------------------+-----+
+|doublon supprimé (visit_id, status déjà en Silver)|232  |
+|retard : sous le watermark de son batch           |4    |
++--------------------------------------------------+-----+
+
+Messages absents qui ne sont pas des doublons :
++---------------+------------+------------+------------+--------------------+-----+-------------------+
+|kafka_partition|kafka_offset|visit_id    |status      |event_time          |batch|watermark          |
++---------------+------------+------------+------------+--------------------+-----+-------------------+
+|2              |1702        |VIS-L0001762|ARRIVED     |2026-12-17T19:56:57Z|4    |2026-12-17 19:57:19|
+|1              |1676        |VIS-L0001429|TRIAGED     |2026-12-17T19:56:41Z|4    |2026-12-17 19:57:19|
+|0              |1633        |VIS-L0000550|CARE_STARTED|2026-12-17T19:57:13Z|4    |2026-12-17 19:57:19|
+|0              |2220        |VIS-L0001948|TRIAGED     |2026-12-17T20:12:18Z|7    |2026-12-17 20:12:27|
++---------------+------------+------------+------------+--------------------+-----+-------------------+
+
