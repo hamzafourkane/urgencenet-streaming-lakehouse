@@ -1,6 +1,16 @@
-# UrgenceNet Pipeline Big Data (Jalon 1)
+# UrgenceNet — du traitement batch au streaming et aux graphes
 
 Pipeline Big Data pour le réseau hospitalier **UrgenceNet.ma** : ingestion, traitement batch RDD (Spark Core) et structuré (Spark SQL / DataFrames) avec stockage Data Lake sur MinIO.
+
+## Explorer les résultats
+
+Le [premier jalon](RAPPORT_JALON1.md) couvre les traitements historiques et le stockage sur MinIO. Le [second jalon](RAPPORT_JALON2.md) détaille le traitement des flux et l’analyse de graphes.
+
+| Indicateurs Gold | Graphe GHT Sud |
+| --- | --- |
+| ![Sortie Spark des indicateurs](captures/parties_4_5_6/partie5_1_gold_kpi.png) | ![Réseau GHT Sud](captures/partie6_graphe_GHT-Sud.png) |
+
+Pour examiner la reprise du pipeline, comparez [les offsets Kafka](captures/partie5_reprise_offsets.txt) avec [l’historique Gold](captures/partie5_gold_describe_history.txt). Les captures documentent une exécution passée.
 
 ## Versions et dépendances
 
