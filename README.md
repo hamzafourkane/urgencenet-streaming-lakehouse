@@ -1,4 +1,4 @@
-# UrgenceNet — du traitement batch au streaming et aux graphes
+# UrgenceNet : du traitement batch au streaming et aux graphes
 
 Pipeline Big Data pour le réseau hospitalier **UrgenceNet.ma** : ingestion, traitement batch RDD (Spark Core) et structuré (Spark SQL / DataFrames) avec stockage Data Lake sur MinIO.
 
